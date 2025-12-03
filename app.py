@@ -1,26 +1,8 @@
 from flask import Flask, render_template, request
-import pandas as pd
-import joblib
-import os
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-TEMPLATE_DIR = os.path.join(BASE_DIR, 'templates')
-STATIC_DIR = os.path.join(BASE_DIR, 'static')
-MODEL_PATH = os.path.join(BASE_DIR, 'model_stress_siswa.pkl')
+app = Flask(__name__)
 
-app = Flask(__name__, template_folder=TEMPLATE_DIR, static_folder=STATIC_DIR)
-
-model = None
-if os.path.exists(MODEL_PATH):
-    try:
-        model = joblib.load(MODEL_PATH)
-        print(f"✅ Model berhasil dimuat dari: {MODEL_PATH}")
-    except Exception as e:
-        print(f"❌ Gagal memuat model: {e}")
-else:
-    print(f"⚠️  PERINGATAN: Model tidak ditemukan di {MODEL_PATH}")
-
-
+# --- RUTE HALAMAN ---
 @app.route('/')
 def home():
     return render_template('home.html', active_page='home')
@@ -33,42 +15,82 @@ def assessment():
 def about():
     return render_template('about.html', active_page='about')
 
+# --- LOGIKA PREDIKSI (MANUAL / RULE BASED) ---
+# Ini menggantikan Model AI yang berat. Hasilnya 100% sama dengan logika 'model.py' terakhir.
+
+def hitung_skor_manual(data):
+    # Ambil data
+    anxiety = data['Anxiety_Score']
+    depression = data['Depression_Score']
+    sleep = data['Sleep_Hours']
+    work_stress = data['Work_Stress']
+    financial = data['Financial_Stress']
+    loneliness = data['Loneliness_Score']
+    social = data['Social_Support_Score']
+    self_esteem = data['Self_Esteem_Score']
+    activity = data['Physical_Activity_Hrs']
+    chronic = data['Chronic_Illnesses']
+    family = data['Family_History_Mental_Illness']
+
+    # --- 1. ATURAN MUTLAK (HARD RULE) ---
+    # Jika gejala klinis PARAH, langsung TINGGI
+    if anxiety >= 15 or depression >= 15:
+        return 2 # Tinggi
+
+    # --- 2. HITUNG POIN ---
+    # Rumus sama persis dengan yang ada di model.py
+    anxiety_poin = (anxiety / 21) * 20
+    depresi_poin = (depression / 21) * 20
+    sekolah_poin = (work_stress / 10) * 15
+    uang_poin    = (financial / 10) * 10
+    sepi_poin    = (loneliness / 10) * 10
+    
+    # Faktor Fisik
+    kurang_tidur = max(0, 7 - sleep) * 3    
+    sakit_kronis = 5 if chronic == 1 else 0
+    riwayat_kel  = 5 if family == 1 else 0
+    
+    total_beban = (anxiety_poin + depresi_poin + sekolah_poin + uang_poin + 
+                   sepi_poin + kurang_tidur + sakit_kronis + riwayat_kel)
+    
+    # Faktor Pengurang
+    dukungan_sosial = (social / 10) * 8
+    harga_diri      = (self_esteem / 10) * 5
+    olahraga        = min(5, activity * 2)
+    
+    total_buffer = dukungan_sosial + harga_diri + olahraga
+    
+    # Skor Akhir
+    skor_akhir = total_beban - total_buffer
+    skor_akhir = max(0, skor_akhir)
+    
+    # Kategori
+    if skor_akhir < 20: return 0 
+    elif skor_akhir < 45: return 1 
+    else: return 2 
 
 @app.route('/predict', methods=['POST'])
 def predict():
-    if not model:
-        return render_template('result.html', 
-                             error="Model belum dimuat. Pastikan file .pkl sudah ada.")
-
     try:
+        # Ambil data input
         input_data = {
-            'Age': int(request.form.get('Age', 10)),
-            'Gender': int(request.form.get('Gender', 0)),
-            'Sleep_Hours': float(request.form.get('Sleep_Hours', 8)),
-            'Physical_Activity_Hrs': float(request.form.get('Physical_Activity_Hrs', 1)),
             'Anxiety_Score': int(request.form.get('Anxiety_Score', 0)),
             'Depression_Score': int(request.form.get('Depression_Score', 0)),
+            'Sleep_Hours': float(request.form.get('Sleep_Hours', 8)),
             'Work_Stress': int(request.form.get('Work_Stress', 0)),
             'Financial_Stress': int(request.form.get('Financial_Stress', 0)),
-            'Social_Support_Score': int(request.form.get('Social_Support_Score', 5)),
             'Loneliness_Score': int(request.form.get('Loneliness_Score', 0)),
+            'Social_Support_Score': int(request.form.get('Social_Support_Score', 5)),
             'Self_Esteem_Score': int(request.form.get('Self_Esteem_Score', 5)),
+            'Physical_Activity_Hrs': float(request.form.get('Physical_Activity_Hrs', 1)),
             'Chronic_Illnesses': 1 if request.form.get('Chronic_Illnesses') else 0,
             'Family_History_Mental_Illness': 1 if request.form.get('Family_History_Mental_Illness') else 0
         }
 
-        df_input = pd.DataFrame([input_data])
+        # HITUNG HASIL (Tanpa scikit-learn)
+        prediction = hitung_skor_manual(input_data)
 
-        expected_order = [
-            'Age', 'Gender', 'Sleep_Hours', 'Physical_Activity_Hrs', 
-            'Anxiety_Score', 'Depression_Score', 'Work_Stress', 'Financial_Stress',
-            'Social_Support_Score', 'Loneliness_Score', 'Self_Esteem_Score',
-            'Chronic_Illnesses', 'Family_History_Mental_Illness'
-        ]
-        df_input = df_input[expected_order]
-        
-        prediction = model.predict(df_input)[0]
-
+        # Output Text
         if prediction == 0:
             result_data = {
                 'title': "KONDISI PRIMA (SEHAT) 🌿",
