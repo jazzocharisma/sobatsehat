@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="result-container">
+    {% if error %}
+
+        <div class="step-card danger fade-in">
+            <h2 class="result-title">Terjadi Kesalahan</h2>
+            <p class="result-desc">{{ error }}</p>
+            <div class="result-actions">
+                <a href="/assessment" class="btn-home">Coba Lagi</a>
+            </div>
+        </div>
+    {% else %}
+
+        <div class="step-card {{ result.css }} fade-in">
+            <div style="max-width: 300px; margin: 0 auto 20px;">
+                <lottie-player 
+                    src="{{ result.lottie }}" 
+                    background="transparent" 
+                    speed="1" 
+                    style="width: 100%; height: 100%;" 
+                    loop 
+                    autoplay>
+                </lottie-player>
+            </div>
+            
+            <h2 class="result-title">{{ result.title }}</h2>
+            
+            <p class="result-desc" style="white-space: pre-line;">{{ result.desc }}</p>
+            
+            <div class="result-actions">
+                <a href="/assessment" class="btn-reset">Cek Ulang</a>
+                <a href="/" class="btn-home">Kembali ke Beranda</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<style>
+    .fade-in {
+        animation: fadeInUp 0.8s ease-out;
+    }
+    
+    @keyframes fadeInUp {
+        from {
+            opacity: 0;
+            transform: translateY(30px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+</style>
+{% endblock %}

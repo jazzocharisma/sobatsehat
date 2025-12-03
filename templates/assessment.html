@@ -1,0 +1,467 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="assessment-container">
+    <form id="wizardForm" action="/predict" method="POST">
+
+        <div class="progress-container">
+            <div class="progress-bar" id="progressBar"></div>
+        </div>
+
+        <input type="hidden" name="Anxiety_Score" id="total_anxiety" value="0">
+        <input type="hidden" name="Depression_Score" id="total_depression" value="0">
+
+        <div class="step active" id="step1">
+            <div class="step-card fade-in">
+                <div class="step-header">
+                    <span class="step-number">01</span>
+                    <h3>Identitas Diri</h3>
+                </div>
+                
+                <div class="form-group">
+                    <label>Umur (Tahun)</label>
+                    <input type="number" name="Age" value="10" required min="7" max="15">
+                </div>
+                
+                <div class="form-group">
+                    <label>Jenis Kelamin</label>
+                    <select name="Gender" required>
+                        <option value="0">Perempuan</option>
+                        <option value="1">Laki-laki</option>
+                    </select>
+                </div>
+                
+                <div class="btn-group right">
+                    <button type="button" class="btn-next" onclick="nextStep(1)">Lanjut ➝</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="step" id="step2">
+            <div class="step-card fade-in">
+                <div class="step-header">
+                    <span class="step-number">02</span>
+                    <h3>Kegiatan Sehari-hari</h3>
+                </div>
+
+                <div class="form-group">
+                    <label>Berapa jam kamu tidur setiap malam?</label>
+                    <div class="range-wrapper">
+                        <span class="range-min">0 Jam</span>
+                        <input type="range" name="Sleep_Hours" min="0" max="12" step="0.5" value="8" oninput="updateOutput(this)">
+                        <span class="range-val">8</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Berapa jam kamu bermain di luar / olahraga?</label>
+                    <div class="range-wrapper">
+                        <span class="range-min">0 Jam</span>
+                        <input type="range" name="Physical_Activity_Hrs" min="0" max="5" step="0.5" value="1" oninput="updateOutput(this)">
+                        <span class="range-val">1</span>
+                    </div>
+                </div>
+                
+                <div class="checkbox-group-styled">
+                    <label class="checkbox-container">
+                        <input type="checkbox" name="Chronic_Illnesses" value="1">
+                        <span class="checkmark"></span>
+                        <div class="cb-text">
+                            <strong>Saya punya sakit yang lama sembuhnya</strong>
+                            <span>(Contoh: Asma sering kambuh, Diabetes, dll)</span>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn-prev" onclick="prevStep(2)">← Kembali</button>
+                    <button type="button" class="btn-next" onclick="nextStep(2)">Lanjut ➝</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="step" id="step3">
+            <div class="step-card fade-in">
+                <div class="step-header">
+                    <span class="step-number">03</span>
+                    <h3>Perasaan Kamu (Bagian A)</h3>
+                </div>
+                <p class="instruction-text">Pilih yang paling pas dengan perasaanmu seminggu ini.</p>
+
+                <h4 style="color: var(--primary); margin-top: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px;">A. Rasa Cemas / Khawatir</h4>
+                
+                <div class="quiz-container">
+                    <div class="quiz-item">
+                        <p>1. Apakah kamu sering merasa gugup atau gelisah tanpa tahu kenapa?</p>
+                        <div class="options-grid">
+                            <label><input type="radio" name="gad_1" value="0" required> Tidak Pernah</label>
+                            <label><input type="radio" name="gad_1" value="1"> Kadang</label>
+                            <label><input type="radio" name="gad_1" value="2"> Sering</label>
+                            <label><input type="radio" name="gad_1" value="3"> Selalu</label>
+                        </div>
+                    </div>
+                    <div class="quiz-item">
+                        <p>2. Apakah kamu sering terus-terusan memikirkan sesuatu sampai tidak bisa berhenti?</p>
+                        <div class="options-grid">
+                            <label><input type="radio" name="gad_2" value="0" required> Tidak Pernah</label>
+                            <label><input type="radio" name="gad_2" value="1"> Kadang</label>
+                            <label><input type="radio" name="gad_2" value="2"> Sering</label>
+                            <label><input type="radio" name="gad_2" value="3"> Selalu</label>
+                        </div>
+                    </div>
+                    <div class="quiz-item">
+                        <p>3. Apakah kamu sering khawatir tentang banyak hal sekaligus?</p>
+                        <div class="options-grid">
+                            <label><input type="radio" name="gad_3" value="0" required> Tidak Pernah</label>
+                            <label><input type="radio" name="gad_3" value="1"> Kadang</label>
+                            <label><input type="radio" name="gad_3" value="2"> Sering</label>
+                            <label><input type="radio" name="gad_3" value="3"> Selalu</label>
+                        </div>
+                    </div>
+                    <div class="quiz-item">
+                        <p>4. Apakah kamu sulit untuk tenang atau rileks?</p>
+                        <div class="options-grid">
+                            <label><input type="radio" name="gad_4" value="0" required> Tidak Pernah</label>
+                            <label><input type="radio" name="gad_4" value="1"> Kadang</label>
+                            <label><input type="radio" name="gad_4" value="2"> Sering</label>
+                            <label><input type="radio" name="gad_4" value="3"> Selalu</label>
+                        </div>
+                    </div>
+                    <div class="quiz-item">
+                        <p>5. Apakah tubuhmu sering merasa tidak bisa diam, seperti ingin bergerak terus?</p>
+                        <div class="options-grid">
+                            <label><input type="radio" name="gad_5" value="0" required> Tidak Pernah</label>
+                            <label><input type="radio" name="gad_5" value="1"> Kadang</label>
+                            <label><input type="radio" name="gad_5" value="2"> Sering</label>
+                            <label><input type="radio" name="gad_5" value="3"> Selalu</label>
+                        </div>
+                    </div>
+                    <div class="quiz-item">
+                        <p>6. Apakah kamu mudah marah atau cepat kesal?</p>
+                        <div class="options-grid">
+                            <label><input type="radio" name="gad_6" value="0" required> Tidak Pernah</label>
+                            <label><input type="radio" name="gad_6" value="1"> Kadang</label>
+                            <label><input type="radio" name="gad_6" value="2"> Sering</label>
+                            <label><input type="radio" name="gad_6" value="3"> Selalu</label>
+                        </div>
+                    </div>
+                    <div class="quiz-item">
+                        <p>7. Apakah kamu sering merasa takut seolah akan terjadi sesuatu yang buruk?</p>
+                        <div class="options-grid">
+                            <label><input type="radio" name="gad_7" value="0" required> Tidak Pernah</label>
+                            <label><input type="radio" name="gad_7" value="1"> Kadang</label>
+                            <label><input type="radio" name="gad_7" value="2"> Sering</label>
+                            <label><input type="radio" name="gad_7" value="3"> Selalu</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn-prev" onclick="prevStep(3)">← Kembali</button>
+                    <button type="button" class="btn-next" onclick="calculateAnxiety(3)">Lanjut ➝</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="step" id="step4">
+            <div class="step-card fade-in">
+                <div class="step-header">
+                    <span class="step-number">04</span>
+                    <h3>Perasaan Kamu (Bagian B)</h3>
+                </div>
+                <p class="instruction-text">Masih tentang perasaanmu, yuk lanjut sedikit lagi.</p>
+
+                <h4 style="color: var(--primary); margin-top: 20px; border-bottom: 2px solid #eee; padding-bottom: 10px;">B. Rasa Sedih</h4>
+
+                <div class="quiz-container">
+                    <div class="quiz-item">
+                        <p>1. Apakah kamu sering merasa tidak ada hal yang membuatmu senang?</p>
+                        <div class="options-grid">
+                            <label><input type="radio" name="dep_1" value="0" required> Tidak Sesuai</label>
+                            <label><input type="radio" name="dep_1" value="1"> Sedikit</label>
+                            <label><input type="radio" name="dep_1" value="2"> Cukup Sesuai</label>
+                            <label><input type="radio" name="dep_1" value="3"> Sangat Sesuai</label>
+                        </div>
+                    </div>
+                    <div class="quiz-item">
+                        <p>2. Apakah kamu merasa malas atau tidak punya semangat untuk melakukan apa pun?</p>
+                        <div class="options-grid">
+                            <label><input type="radio" name="dep_2" value="0" required> Tidak Sesuai</label>
+                            <label><input type="radio" name="dep_2" value="1"> Sedikit</label>
+                            <label><input type="radio" name="dep_2" value="2"> Cukup Sesuai</label>
+                            <label><input type="radio" name="dep_2" value="3"> Sangat Sesuai</label>
+                        </div>
+                    </div>
+                    <div class="quiz-item">
+                        <p>3. Apakah kamu sering merasa sedih atau murung?</p>
+                        <div class="options-grid">
+                            <label><input type="radio" name="dep_3" value="0" required> Tidak Sesuai</label>
+                            <label><input type="radio" name="dep_3" value="1"> Sedikit</label>
+                            <label><input type="radio" name="dep_3" value="2"> Cukup Sesuai</label>
+                            <label><input type="radio" name="dep_3" value="3"> Sangat Sesuai</label>
+                        </div>
+                    </div>
+                    <div class="quiz-item">
+                        <p>4. Apakah kamu sering tidak bersemangat ketika melakukan sesuatu?</p>
+                        <div class="options-grid">
+                            <label><input type="radio" name="dep_4" value="0" required> Tidak Sesuai</label>
+                            <label><input type="radio" name="dep_4" value="1"> Sedikit</label>
+                            <label><input type="radio" name="dep_4" value="2"> Cukup Sesuai</label>
+                            <label><input type="radio" name="dep_4" value="3"> Sangat Sesuai</label>
+                        </div>
+                    </div>
+                    <div class="quiz-item">
+                        <p>5. Apakah kamu merasa kamu tidak hebat atau tidak berharga?</p>
+                        <div class="options-grid">
+                            <label><input type="radio" name="dep_5" value="0" required> Tidak Sesuai</label>
+                            <label><input type="radio" name="dep_5" value="1"> Sedikit</label>
+                            <label><input type="radio" name="dep_5" value="2"> Cukup Sesuai</label>
+                            <label><input type="radio" name="dep_5" value="3"> Sangat Sesuai</label>
+                        </div>
+                    </div>
+                    <div class="quiz-item">
+                        <p>6. Apakah kamu merasa hidupmu tidak menyenangkan atau tidak berarti?</p>
+                        <div class="options-grid">
+                            <label><input type="radio" name="dep_6" value="0" required> Tidak Sesuai</label>
+                            <label><input type="radio" name="dep_6" value="1"> Sedikit</label>
+                            <label><input type="radio" name="dep_6" value="2"> Cukup Sesuai</label>
+                            <label><input type="radio" name="dep_6" value="3"> Sangat Sesuai</label>
+                        </div>
+                    </div>
+                    <div class="quiz-item">
+                        <p>7. Apakah kamu sering merasa masa depanmu tidak cerah atau tidak punya harapan?</p>
+                        <div class="options-grid">
+                            <label><input type="radio" name="dep_7" value="0" required> Tidak Sesuai</label>
+                            <label><input type="radio" name="dep_7" value="1"> Sedikit</label>
+                            <label><input type="radio" name="dep_7" value="2"> Cukup Sesuai</label>
+                            <label><input type="radio" name="dep_7" value="3"> Sangat Sesuai</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="checkbox-group-styled">
+                    <label class="checkbox-container">
+                        <input type="checkbox" name="Family_History_Mental_Illness" value="1">
+                        <span class="checkmark"></span>
+                        <div class="cb-text">
+                            <strong>Riwayat Keluarga</strong>
+                            <span>Ada keluarga yang pernah sakit perasaan/mental?</span>
+                        </div>
+                    </label>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn-prev" onclick="prevStep(4)">← Kembali</button>
+                    <button type="button" class="btn-next" onclick="calculateDepression(4)">Lanjut ➝</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="step" id="step5">
+            <div class="step-card fade-in">
+                <div class="step-header">
+                    <span class="step-number">05</span>
+                    <h3>Sekolah & Teman</h3>
+                </div>
+                <p class="instruction-text">Bagian terakhir! Geser titiknya: 0 (Tidak Ada Masalah) sampai 10 (Masalahnya Sangat Besar).</p>
+
+                <div class="form-group">
+                    <label>Seberapa sulit PR atau pelajaran sekolah untuk kamu?</label>
+                    <div class="range-wrapper">
+                        <input type="range" name="Work_Stress" min="0" max="10" value="5" oninput="updateOutput(this)">
+                        <span class="range-val">5</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Seberapa sering kamu merasa uang saku kamu tidak cukup?</label>
+                    <div class="range-wrapper">
+                        <input type="range" name="Financial_Stress" min="0" max="10" value="2" oninput="updateOutput(this)">
+                        <span class="range-val">2</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Seberapa sering kamu merasa sendirian atau tidak punya teman untuk diajak main?</label>
+                    <div class="range-wrapper">
+                        <input type="range" name="Loneliness_Score" min="0" max="10" value="3" oninput="updateOutput(this)">
+                        <span class="range-val">3</span>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label>Seberapa besar kamu merasa dibantu atau ditemani oleh teman dan keluargamu?<br><small>(0 = tidak merasa dibantu, 10 = sangat merasa dibantu)</small></label>
+                    <div class="range-wrapper">
+                        <input type="range" name="Social_Support_Score" min="0" max="10" value="7" oninput="updateOutput(this)">
+                        <span class="range-val">7</span>
+                    </div>
+                </div>
+                
+                <div class="form-group">
+                    <label>Seberapa percaya diri kamu? <br><small>(misalnya: berani berbicara, mencoba hal baru, atau mengerjakan tugas sekolah)</small></label>
+                    <div class="range-wrapper">
+                        <input type="range" name="Self_Esteem_Score" min="0" max="10" value="6" oninput="updateOutput(this)">
+                        <span class="range-val">6</span>
+                    </div>
+                </div>
+
+                <div class="btn-group">
+                    <button type="button" class="btn-prev" onclick="prevStep(5)">← Kembali</button>
+                    <button type="submit" class="btn-submit">LIHAT HASIL ANALISIS ✨</button>
+                </div>
+            </div>
+        </div>
+
+    </form>
+</div>
+
+<script>
+    let currentStep = 1;
+    const totalSteps = 5;
+
+    function updateProgressBar(step) {
+        const percent = ((step - 1) / (totalSteps - 1)) * 100;
+        document.getElementById('progressBar').style.width = percent + '%';
+    }
+
+    function showStep(step) {
+        document.querySelectorAll('.step').forEach(el => {
+            el.classList.remove('active');
+            el.style.display = 'none';
+        });
+
+        const activeStep = document.getElementById('step' + step);
+        if (activeStep) {
+            activeStep.style.display = 'block';
+            setTimeout(() => activeStep.classList.add('active'), 10);
+        }
+        
+        currentStep = step;
+        updateProgressBar(step);
+        window.scrollTo({ top: 100, behavior: 'smooth' });
+    }
+
+    function nextStep(step) {
+        const currentDiv = document.getElementById('step' + step);
+        const inputs = currentDiv.querySelectorAll('input[required], select[required]');
+        let isValid = true;
+
+        inputs.forEach(input => {
+            if (!input.value) {
+                isValid = false;
+                highlightError(input);
+            } else {
+                clearError(input);
+            }
+        });
+
+        if (isValid) {
+            if (step < totalSteps) {
+                showStep(step + 1);
+            }
+        } else {
+            alert("Mohon isi semua data dulu ya!");
+        }
+    }
+
+    function calculateAnxiety(step) {
+        let isValid = true;
+        for(let i=1; i<=7; i++) {
+            if(!document.querySelector(`input[name="gad_${i}"]:checked`)) isValid = false;
+        }
+
+        if(!isValid) {
+            alert("Kamu belum menjawab semua pertanyaan Kecemasan.");
+            return;
+        }
+
+        let anxietyTotal = 0;
+        for(let i=1; i<=7; i++) {
+            let val = document.querySelector(`input[name="gad_${i}"]:checked`).value;
+            anxietyTotal += parseInt(val);
+        }
+        document.getElementById('total_anxiety').value = anxietyTotal;
+        
+        showStep(step + 1);
+    }
+
+    function calculateDepression(step) {
+        let isValid = true;
+        for(let i=1; i<=7; i++) {
+            if(!document.querySelector(`input[name="dep_${i}"]:checked`)) isValid = false;
+        }
+
+        if(!isValid) {
+            alert("Kamu belum menjawab semua pertanyaan Kesedihan.");
+            return;
+        }
+
+        let depressionTotal = 0;
+        for(let i=1; i<=7; i++) {
+            let val = document.querySelector(`input[name="dep_${i}"]:checked`).value;
+            depressionTotal += parseInt(val);
+        }
+        document.getElementById('total_depression').value = depressionTotal;
+
+        showStep(step + 1);
+    }
+
+    function prevStep(step) {
+        if (step > 1) showStep(step - 1);
+    }
+
+    function updateOutput(element) {
+        const output = element.parentElement.querySelector('.range-val');
+        if (output) output.textContent = element.value;
+    }
+
+    function highlightError(input) {
+        input.style.borderColor = "#D32F2F";
+        input.style.backgroundColor = "#FFEBEE";
+    }
+    function clearError(input) {
+        input.style.borderColor = "#CFD8DC";
+        input.style.backgroundColor = "#FFFFFF";
+    }
+
+    document.addEventListener("DOMContentLoaded", function() {
+        showStep(1);
+    });
+</script>
+
+<style>
+    .step { display: none; }
+    .fade-in { animation: fadeIn 0.5s ease-in-out; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    .quiz-container { display: flex; flex-direction: column; gap: 20px; }
+    .quiz-item { background: #f9f9f9; padding: 15px; border-radius: 10px; border-left: 4px solid var(--accent); }
+    .quiz-item p { font-weight: 600; margin-bottom: 10px; color: var(--text-dark); }
+    
+    .options-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr 1fr 1fr;
+        gap: 10px;
+    }
+    
+    .options-grid label {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.85rem;
+        cursor: pointer;
+        background: white;
+        padding: 8px;
+        border-radius: 5px;
+        border: 1px solid #ddd;
+        transition: 0.2s;
+    }
+    
+    .options-grid label:hover { background: #E0F2F1; border-color: var(--primary); }
+    .options-grid input[type="radio"] { width: auto; margin: 0; }
+
+    @media (max-width: 600px) {
+        .options-grid { grid-template-columns: 1fr 1fr; }
+    }
+</style>
+{% endblock %}

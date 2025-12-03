@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SobatSehat - Deteksi Dini Siswa SD</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v=7) }}">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;600;700;800&display=swap" rel="stylesheet">
+    <script src="https://unpkg.com/@lottiefiles/lottie-player@latest/dist/lottie-player.js"></script>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="nav-container">
+            <a href="/" class="nav-logo">🌿 SobatSehat</a>
+            <ul class="nav-menu">
+                <li><a href="/" class="{{ 'active' if active_page == 'home' }}">Beranda</a></li>
+                <li><a href="/assessment" class="{{ 'active' if active_page == 'assessment' }}">Cek Kesehatan</a></li>
+                <li><a href="/about" class="{{ 'active' if active_page == 'about' }}">Tentang Kami</a></li>
+            </ul>
+        </div>
+    </nav>
+
+
+    <div class="content-wrapper">
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer>
+        <div class="footer-container">
+            <div class="school-branding">
+
+                <img src="{{ url_for('static', filename='images/logo_sekolah.png', v=8) }}" 
+                     alt="Logo SD Al Madina" 
+                     style="width: 120px; filter: none; margin-bottom: 10px;">
+                
+                <div class="school-name">SD ISLAM AL MADINA</div>
+            </div>
+            
+            <div class="footer-section-title">MASIH PUNYA PERTANYAAN?</div>
+            
+            <p class="footer-desc" style="white-space: pre-line; line-height: 1.8;">
+                Kalau hasil tesmu membuatmu bingung atau kamu ingin bercerita, kamu boleh banget menghubungi guru atau orang yang ada di bawah ini.
+
+                Jangan takut, mereka siap mendengarkan dan membantu kamu. 😊
+            </p>
+            
+            <div class="contact-wrapper">
+                <div class="contact-box">
+                    <strong>Layanan SEJIWA</strong>
+                    <span>🚑 119 (Bebas Pulsa)</span>
+                </div>
+            </div>
+        </div>
+        
+        <div class="copyright-bar">
+            © 2025 SobatSehat Project | Dikembangkan oleh Mahasiswa TI
+        </div>
+    </footer>
+
+    {% block scripts %}{% endblock %}
+</body>
+</html>

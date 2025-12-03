@@ -1,0 +1,15 @@
+# Menggunakan Python versi 3.9
+FROM python:3.9
+
+# Mengatur folder kerja
+WORKDIR /code
+
+# Menyalin daftar library dan menginstallnya
+COPY ./requirements.txt /code/requirements.txt
+RUN pip install --no-cache-dir --upgrade -r /code/requirements.txt
+
+# Menyalin semua file proyek ke dalam server
+COPY . .
+
+# Membuka port dan menjalankan aplikasi dengan Gunicorn
+CMD ["gunicorn", "-b", "0.0.0.0:7860", "app:app"]

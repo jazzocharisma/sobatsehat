@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="about-container">
+    <div class="step-card">
+        <h2 style="text-align: center; color: #00695C;">Tentang SobatSehat</h2>
+        <div class="about-content">
+            <div class="about-img">
+                <img src="{{ url_for('static', filename='images/about_image.jpg') }}" alt="About SobatSehat">
+            </div>
+            <div class="about-text">
+                <h3>Misi Kami</h3>
+                <p>
+                    SobatSehat didedikasikan untuk menghapus rasa takut untuk bercerita mengenai perasaan di lingkungan sekolah dasar.
+                    Kami percaya bahwa setiap anak berhak mendapatkan akses mudah untuk mengenali perasaan mereka.
+                </p>
+                <p>
+    
+                    Proyek ini merupakan hasil inovasi Mahasiswa Teknik Informatika UNNES untuk menciptakan lingkungan sekolah dasar (SD) yang lebih ramah anak dan sehat mental.
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
